@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-
 .w,nav{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .w{padding-block:24px}
 h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.1;font-weight:800}h2{font-size:21px;font-weight:800}h3{font-size:17px;font-weight:700;overflow-wrap:anywhere}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{min-height:44px;border:0;border-radius:8px;background:var(--soft);padding:8px 16px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5}
 .p{background:var(--ink);color:var(--bg)}.d{color:var(--red)}
@@ -54,7 +54,7 @@ nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 4px var(--y)}
 .t .pd{background:var(--ink);color:var(--bg)}.t .lt{border:2px solid var(--red);color:var(--red)}.t .me{background:var(--y);color:var(--yi);border-color:var(--y);font-weight:800}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-block:12px}
 label{display:grid;gap:4px;font-weight:600;font-size:14px}
-input,select{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-weight:400}
+input,select,textarea{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-weight:400}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 20px));max-height:92dvh;padding:20px;overflow:auto}
 dialog::backdrop{background:#0008}
 form{display:grid;gap:14px;margin-top:14px}
@@ -167,7 +167,7 @@ const list=(k,f)=>`<div class="g">${act(k).map(f).join('')}</div>${closed(k).len
 
 const V={
 accueil(){
-  if(!S.comptes.length)return`<section class="slab w"><h1>Commencez par vos comptes</h1><p style="margin-block:12px;max-width:60ch">Indiquez où se trouve votre argent aujourd’hui et combien il y a sur chaque compte. Tout le reste se calcule à partir de là.</p><div class="a">${['Espèces','Orange Money','MTN MoMo','Banque'].map(x=>`<button class="p" data-new="comptes" data-nom="${x}">+ ${x}</button>`).join('')}</div></section>`;
+  if(!S.comptes.length)return`<section class="slab w"><h1>Commencez par vos comptes</h1><p style="margin-block:12px;max-width:60ch">Indiquez où se trouve votre argent aujourd’hui et combien il y a sur chaque compte. Tout le reste se calcule à partir de là.</p><div class="a">${['Espèces','Orange Money','MTN MoMo','Banque'].map(x=>`<button class="p" data-new="comptes" data-nom="${x}">+ ${x}</button>`).join('')}</div><p style="margin-top:20px"><b>Vous avez déjà des données ?</b></p><div class="a" style="margin-top:8px"><button data-tab="sauvegarde" style="background:#fff;color:#101418">Reprendre mes données</button></div></section>`;
   const cs=act('comptes'),tot=sum(cs,solde),mx=Math.max(1,...cs.map(c=>Math.abs(solde(c))));
   const mo=ops.filter(o=>o.d.startsWith(mon)),R=sum(mo,o=>o.t==='rev'?o.m:0),D=sum(mo,o=>o.t==='dep'?o.m:0);
   const doms=DOM.map(d=>[d,sum(mo,o=>o.t==='dep'&&o.dom===d?o.m:0)]),dm=Math.max(1,...doms.map(x=>x[1]));
@@ -210,7 +210,7 @@ voiture(){return`<div class="w"><div class="h"><h1>Voiture</h1><button class="p"
   <div class="card"><h3>Répartition des dépenses</h3>${x.cats.map(([c,v])=>`<div><div class="k"><span>${esc(c)}</span><span class="n">${F(v)}</span></div><div class="bar"><i class="yy" style="width:${v/mx*100}%"></i></div></div>`).join('')||'<p class="m">Aucune dépense pour cette voiture.</p>'}</div>
   <div class="card"><h3>À refaire</h3>${x.rap.map(q=>`<div class="k"><b>${esc(q.nom)}</b><span class="n ${q.late?'red':''}">${[q.o.nk&&(q.reste<=0?'dépassé':nf.format(q.reste)+' km'),q.o.nd&&fd(q.o.nd)].filter(Boolean).join(' · ')}</span></div>`).join('')||'<p class="m">Indiquez « à refaire » sur une vidange, une pièce ou une assurance pour la retrouver ici.</p>'}</div></div>
   <h3 style="margin-top:24px">Pièces et travaux</h3>${x.pcs.map(o=>`<button class="row" data-op="${esc(o.id)}"><span><b>${esc(o.pi||o.cat)}</b><span class="m">${esc([fd(o.d),o.km&&nf.format(o.km)+' km',o.ga?'Fait par '+o.ga+(o.tel?' ('+o.tel+')':''):'Intervenant non indiqué',o.mo&&'main-d’œuvre '+F(o.mo),o.n].filter(Boolean).join(' · '))}</span></span><span class="n">${F(o.m)}</span></button>`).join('')||'<p class="m">Aucune pièce changée pour l’instant.</p>'}</section>`}).join(''):empty('Ajoutez votre voiture pour suivre le carburant, la consommation, chaque pièce changée et le mécanicien qui l’a changée.','Ajouter ma voiture','autos')}</div>`},
-sauvegarde(){return`<div class="w"><h1>Sauvegarde</h1><div class="g" style="margin-top:20px"><div class="card"><h3>Enregistrer une copie</h3><p>Un fichier avec toutes vos données. Gardez-le ailleurs que sur ce téléphone : WhatsApp à vous-même, e-mail ou clé USB.</p><div class="a"><button class="p" id="sv">Enregistrer la sauvegarde</button></div></div><div class="card"><h3>Reprendre une copie</h3><p>Choisissez un fichier de sauvegarde. Ce qui manque ici est ajouté, et la version la plus récente de chaque opération est gardée. Rien n’est inscrit en double.</p><label for="im">Fichier de sauvegarde<input id="im" type="file" accept=".txt,.json,text/plain,application/json"></label></div><div class="card"><h3>Où sont mes données ?</h3><p>${LOCAL?'Seulement dans ce navigateur, sur cet appareil. Pour les retrouver sur un autre appareil, passez par une sauvegarde. Si vous effacez les données du navigateur, elles sont perdues.':'Dans votre compte Claude, sur tous vos appareils. Pour continuer dans la version autonome, enregistrez une copie ici puis reprenez-la là-bas.'}</p></div></div><p id="sm" role="status" style="margin-top:16px;font-weight:700"></p></div>`},
+sauvegarde(){return`<div class="w"><h1>Sauvegarde</h1><div class="g" style="margin-top:20px"><div class="card"><h3>Enregistrer une copie</h3><p>Un fichier avec toutes vos données. Gardez-le ailleurs que sur ce téléphone : WhatsApp à vous-même, e-mail ou clé USB.</p><div class="a"><button class="p" id="sv">Enregistrer la sauvegarde</button><button id="cp">Copier en texte</button></div></div><div class="card"><h3>Reprendre une copie</h3><p>Choisissez un fichier de sauvegarde. Ce qui manque ici est ajouté, et la version la plus récente de chaque opération est gardée. Rien n’est inscrit en double.</p><label for="im">Fichier de sauvegarde<input id="im" type="file"></label><label for="pt">Ou collez ici le texte de la sauvegarde<textarea id="pt" rows="4" autocomplete="off" spellcheck="false"></textarea></label><div class="a"><button class="p" id="pb">Reprendre ce texte</button></div></div><div class="card"><h3>Où sont mes données ?</h3><p>${LOCAL?'Seulement dans ce navigateur, sur cet appareil. Pour les retrouver sur un autre appareil, passez par une sauvegarde. Si vous effacez les données du navigateur, elles sont perdues.':'Dans votre compte Claude, sur tous vos appareils. Pour continuer dans la version autonome, enregistrez une copie ici puis reprenez-la là-bas.'}</p></div></div><p id="sm" role="status" style="margin-top:16px;font-weight:700"></p></div>`},
 plus(){return`<div class="w"><h1>Plus</h1>${[['bilan','Est-ce que j’avance ?'],['projets','Reçu, dépensé et reste en main'],['dettes','Ce que je dois et ce qu’on me doit'],['sauvegarde','Garder ou reprendre une copie']].map(([k,t])=>`<button class="row" data-tab="${k}"><span><b>${TABS[k]}</b><span class="m">${t}</span></span></button>`).join('')}</div>`},
 tontines(){return`<div class="w"><div class="h"><h1>Tontines</h1><button class="p" data-new="tontines">+ Tontine</button></div>${S.tontines.length?list('tontines',t=>{const x=ton(t),full=x.nb>=x.parts;
   const st=full?'Déjà bénéficié'+(x.parts>1?` (${x.nb} parts)`:''):x.nb?`${x.nb} part sur ${x.parts} bénéficiée`:'Pas encore bénéficié';
@@ -357,18 +357,21 @@ document.addEventListener('click',e=>{
   else if(b.id==='more'){shown+=200;jl()}
   else if(b.id==='csv')csv(b);
   else if(b.id==='sv')backup();
+  else if(b.id==='cp')navigator.clipboard.writeText(pack()).then(()=>{ls.set('caisse-sv',today());say2('Texte copié. Collez-le dans un message à vous-même, puis dans l’autre appareil.')},()=>say2('La copie n’est pas possible ici. Utilisez « Enregistrer la sauvegarde ».'));
+  else if(b.id==='pb')restore($('pt').value);
   else if(d.chk)check(by('comptes',d.chk));
 });
 main.addEventListener('change',e=>{if(e.target.id==='im'&&e.target.files[0])restore(e.target.files[0])});
 main.addEventListener('input',e=>{const k={fq:'q',fmon:'mon',fc:'c',fd:'d'}[e.target.id];if(k){flt[k]=e.target.value;shown=200;jl()}else if(e.target.id==='mon'){mon=e.target.value;render()}});
 const say2=t=>{if($('sm'))$('sm').textContent=t};
+const pack=()=>JSON.stringify({app:'ma-caisse',v:1,date:new Date().toISOString(),data:RAW});
 async function backup(){
   if(!dls)return say2('L’enregistrement de fichier n’est pas disponible ici. Essayez depuis un ordinateur.');
-  try{await dls.save({filename:'ma-caisse-sauvegarde-'+today()+'.txt',data:JSON.stringify({app:'ma-caisse',v:1,date:new Date().toISOString(),data:RAW})});ls.set('caisse-sv',today());say2('Sauvegarde enregistrée.')}
+  try{await dls.save({filename:'ma-caisse-sauvegarde-'+today()+'.txt',data:pack()});ls.set('caisse-sv',today());say2('Sauvegarde enregistrée.')}
   catch(e){say2(e?.code==='declined'||e?.name==='AbortError'?'Sauvegarde annulée.':'La sauvegarde n’a pas pu être enregistrée.')}
 }
 async function restore(f){
-  let j;try{j=JSON.parse((await f.text()).replace(/^\ufeff/,''));if(j.app!=='ma-caisse'||!j.data)throw 0}catch{return say2('Ce fichier n’est pas une sauvegarde de Ma caisse.')}
+  let j;try{j=JSON.parse((x=>x.slice(x.indexOf('{'),x.lastIndexOf('}')+1))(typeof f==='string'?f:await f.text()));if(j.app!=='ma-caisse'||!j.data)throw 0}catch{return say2('Ce n’est pas une sauvegarde complète de Ma caisse. Reprenez le fichier ou tout le texte.')}
   say2('Reprise en cours…');let n=0;const okId=i=>/^[\w-]{1,80}$/.test(i);
   try{
     for(const k in S)for(const[id,d]of Object.entries(j.data[k]||{})){
